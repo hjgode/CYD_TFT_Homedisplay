@@ -14,6 +14,8 @@
 //File file = SPIFFS.open("/test.txt");
 //#include <LittleFS.h>
 
+#include "deep_sleep.h"
+
 #include <WiFi.h>
 #include <PubSubClient.h>
 
@@ -897,6 +899,7 @@ int get_LDR(){
 }
 
 uint16_t _brightness=50;
+int old_millis=millis();
 
 void setup(void) {
   // Start Preferences
@@ -942,6 +945,7 @@ void setup(void) {
 
   currentScreen=0;
   drawScreen0();
+  old_millis=millis();
 
 }
 
@@ -1010,6 +1014,7 @@ void loop() {
   }
   //get_LDR(); always 6
   if(xpt.touched()){
+    old_millis=millis(); //reset idle switch
     // get position for XPT digitizer and TFT
     xptPosition (&xptX, &xptY, &xptZ, &tftX, &tftY);
     Log.infoln("currenScreen= : %i", currentScreen);
@@ -1069,5 +1074,9 @@ void loop() {
       }
   }
   Log.verboseln("touch at %i / %i with pressure %i", tftX, tftY,xptZ); 
+  }
+  //go to sleep after 30 seconds
+  if(millis() >= old_millis + 30000){
+    enter_deep_sleep();
   }
 }
