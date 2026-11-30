@@ -27,13 +27,15 @@ void ProgressBar::draw() {
     // x, y, w, h
 //    _display.drawRect(_x0, _y0, _w, _h, _bdColor);
 //    _display.fillRect(_x0 + 1, _y0 + 1, _w - 2 - 1, _h - 2, _bgColor);
-    _display.drawRoundRect(_x0, _y0, _w, _h, 6, _bdColor);
-    _display.fillRoundRect(_x0 + 1, _y0 + 1, _w - 2 - 1, _h - 2, 6, _bgColor);
+    int radius=6;
+    _display.drawRoundRect(_x0, _y0, _w, _h, radius, _bdColor);
+    _display.fillRoundRect(_x0 + 1, _y0 + 1, _w - 2 - 1, _h - 2, radius, _bgColor);
 }
 
 void ProgressBar::setProgressPercentage(float percentage) {
     //draw smaller rect inside 
     // width = w/100 * percentage
 //    _display.fillRect(_x0+1, _y0+1, (int_fast32_t)((_w-2)/100*percentage), _h-2, _fgColor);
-    _display.fillRoundRect(_x0+1, _y0+1, (int_fast32_t)((_w-2)/100*percentage), _h-2, 4, _fgColor);
+    int radius=4;
+    _display.fillRoundRect(_x0+1, _y0+1, (int_fast32_t)((_w-2)/100*percentage), _h-2, radius, _fgColor);
 }
