@@ -30,6 +30,7 @@ void toggle_switch::initSwitch(TFT_eSPI *gfx, int16_t x, int16_t y,
   _fillcolor    = fill;
   _forecolor    = forecolor;
   _gfx          = gfx;
+  _fhemOnCmd    = "on"; //or later dim100
 }
 
 void toggle_switch::drawButton(){
@@ -52,6 +53,14 @@ String toggle_switch::getFHEMdevice(){
 }
 void toggle_switch::setFHEMdevice(String d){
   _fhemDevice=d;
+}
+
+void toggle_switch::setFhemOnCmd(String sCMD){
+  _fhemOnCmd=sCMD;
+}
+
+String toggle_switch::getFhemOnCmd(){
+  return _fhemOnCmd;
 }
 
 void toggle_switch::drawButton(bool OnOff){

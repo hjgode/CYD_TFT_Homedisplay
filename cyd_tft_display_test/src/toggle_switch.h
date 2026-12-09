@@ -15,11 +15,14 @@ class toggle_switch{
     bool isClicked();
     void setFHEMdevice(String);
     String getFHEMdevice();
-    
+    void setFhemOnCmd(String sCMD);
+    String getFhemOnCmd();
+
  private:
   TFT_eSPI *_gfx;
   bool _state;
   String _fhemDevice;
+  String _fhemOnCmd;
   int16_t  _x, _y; // Coordinates of top-left corner of button
   uint16_t _w, _h;   // Width and height of button
   uint16_t _outlinecolor, _fillcolor, _forecolor;

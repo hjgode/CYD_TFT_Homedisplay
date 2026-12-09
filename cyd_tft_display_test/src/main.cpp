@@ -391,10 +391,11 @@ void drawScreen1(){
 //  tft.print("Terrasse 2");
   tft.drawString("Terasse 2", 10, iLine*iLineSpace+iOffsetY);
   tSwitch2.initSwitch(&tft, 260, iLine*iLineSpace+iOffsetY, 50, 20, TFT_WHITE, TFT_WHITE, TFT_BLUE);
-  tSwitch2.setFHEMdevice("licht_terasse2"); //("shellyrgbw2_terasse2");
+  tSwitch2.setFHEMdevice("shellyrgbw2_terasse2"); //("shellyrgbw2_terasse2");
   // we dont use shelly mqtt interface to publish, shellyRGBW_off, shellyRGBW_on and shellyRGBW_setTopic
   tSwitch2.setState(stateLichtTerasse2);
   tSwitch2.drawButton(stateLichtTerasse2);
+  tSwitch2.setFhemOnCmd("dim100");
 
 iLine++;
   tft.drawString("Vitrine", 10, iLine*iLineSpace+iOffsetY);
@@ -890,6 +891,13 @@ void fhemSwitchOnOff(String sDevice, bool OnOff){
   mqttSendFHEMcmnd(msg);
 }
     
+void fhemSendCustomCMD(String sDevice, String sCMD){
+  //String msg="set shelly1_Terasse sCMD";
+  String msg="set " + sDevice + " " + sCMD;
+  Log.infoln("fhemSendCustomCMD : %s", msg.c_str());
+  mqttSendFHEMcmnd(msg);
+}
+    
 int get_LDR(){
   pinMode(LDR_PIN, INPUT);
   analogSetAttenuation(ADC_0db);
@@ -971,8 +979,14 @@ bool toggleSwitch(toggle_switch* tsw){
     lastDebounceTime=millis();
     bool newState = tsw->toggle();
     if(newState){
-      fhemSwitchOnOff(tsw->getFHEMdevice(), true);
-    }else
+      //special handling of RGB device on with dim100
+      if(tsw->getFhemOnCmd() != "on"){
+        fhemSendCustomCMD(tsw->getFHEMdevice(), tsw->getFhemOnCmd());
+      }else{
+        fhemSwitchOnOff(tsw->getFHEMdevice(), true);
+      }
+    }
+    else
     {
       fhemSwitchOnOff(tsw->getFHEMdevice(), false);
     } 
@@ -1028,6 +1042,7 @@ void loop() {
           Log.infoln("Toggle Switch2 hit");
           toggleSwitch(&tSwitch2);          
         }
+        //RGB LED
         if (tSwitch3.contains(tftX, tftY)){
           Log.infoln("Toggle Switch3 hit");
           toggleSwitch(&tSwitch3);          
