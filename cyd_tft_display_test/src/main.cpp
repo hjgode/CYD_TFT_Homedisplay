@@ -392,7 +392,7 @@ void drawDimOptions(int16_t iLine, int16_t iLineSpace, int16_t iOffsetY){
   Log.infoln("drawDimOptions...");
 
   int16_t xPositions[4]={100, 130, 160, 190};
-  int dimValues[4]={40,60,80,100};
+  int dimValues[4]={20,40,60,80};
 
   circle1.initCircle(&tft, xPositions[0],iLine*iLineSpace+iOffsetY+iLineSpace/2, 14, TFT_BLUE, TFT_WHITE, TFT_WHITE);
   circle1.drawCircle(dimValues[0]);
@@ -445,7 +445,7 @@ void drawDimOptions(int16_t iLine, int16_t iLineSpace, int16_t iOffsetY){
 
 bool dimHitTest(uint16_t x, uint16_t y){
   bool flag=false;
-  int dimValues[4]={40,60,80,100};
+  int dimValues[4]={20,40,60,80};
   Log.infoln("dimHitTest");
 
   circle1.setState(false);
@@ -455,22 +455,22 @@ bool dimHitTest(uint16_t x, uint16_t y){
 
   if (circle1.contains(x,y)){
     circle1.setState(true);
-    fhemSendCustomCMD("shellyrgbw2_terasse2", "dim040");
+    fhemSendCustomCMD("shellyrgbw2_terasse2", "dim020");
     flag=true;
   }
   else if (circle2.contains(x,y)){
     circle2.setState(true);
-    fhemSendCustomCMD("shellyrgbw2_terasse2", "dim060");
+    fhemSendCustomCMD("shellyrgbw2_terasse2", "dim040");
     flag=true;
   }
   else if (circle3.contains(x,y)){
     circle3.setState(true);
-    fhemSendCustomCMD("shellyrgbw2_terasse2", "dim080");
+    fhemSendCustomCMD("shellyrgbw2_terasse2", "dim060");
     flag=true;
   }
   else if (circle4.contains(x,y)){
     flag=true;
-    fhemSendCustomCMD("shellyrgbw2_terasse2", "dim100");
+    fhemSendCustomCMD("shellyrgbw2_terasse2", "dim080");
     circle4.setState(true);
   }
 
