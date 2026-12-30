@@ -4,6 +4,14 @@
 
 #include <ArduinoLog.h>
 
+#define myDEBUG
+#undef myDEBUG
+#ifdef myDEBUG
+#define LOG_LEVEL LOG_LEVEL_INFO
+#else
+#define LOG_LEVEL LOG_LEVEL_ERROR
+#endif
+
 #include <XPT2046_Touchscreen.h>
 #include "SPI.h"
 #include "TFT_eSPI.h"
@@ -43,6 +51,9 @@ const char *shellyRGBW_setTopic = "shellies/shellyrgbw2_E4CB31/color/0/set";
 const char *shellyRGBW_on="{'mode': 'color', 'red': 0, 'green': 0, 'blue': 0, 'gain': 100, 'white': 127, 'effect': 0, 'turn': 'on', 'transition': 500}";
 const char *shellyRGBW_off="{'mode': 'color', 'red': 0, 'green': 0, 'blue': 0, 'gain': 100, 'white': 127, 'effect': 0, 'turn': 'off', 'transition': 500}";
 
+void fhemSendCustomCMD(String sDevice, String sCMD);
+void fhemSendCustomCMDReading(String sDevice, String sCMD);
+
 // Use hardware SPI
 TFT_eSPI tft = TFT_eSPI();
 
@@ -56,6 +67,14 @@ uint8_t xptZ;
 #include "ProgressBar.h"
 
 #include "meter_ring.h"
+#include "myCircle.h"
+    myCircle circle1;
+    myCircle circle2;
+    myCircle circle3;
+    myCircle circle4;
+myCircle circles[4];
+
+int shellyrgbw2_terasse2DimValue=40;
 
 #include "toggle_switch.h"
 toggle_switch tSwitch;
@@ -369,6 +388,96 @@ void drawScreen0(){
   currentScreen=0;
 }
 
+void drawDimOptions(int16_t iLine, int16_t iLineSpace, int16_t iOffsetY){
+  Log.infoln("drawDimOptions...");
+
+  int16_t xPositions[4]={100, 130, 160, 190};
+  int dimValues[4]={40,60,80,100};
+
+  circle1.initCircle(&tft, xPositions[0],iLine*iLineSpace+iOffsetY+iLineSpace/2, 14, TFT_BLUE, TFT_WHITE, TFT_WHITE);
+  circle1.drawCircle(dimValues[0]);
+
+  circle2.initCircle(&tft, xPositions[1],iLine*iLineSpace+iOffsetY+iLineSpace/2, 14, TFT_BLUE, TFT_WHITE, TFT_WHITE);
+  circle2.drawCircle(dimValues[1]);
+
+  circle3.initCircle(&tft, xPositions[2],iLine*iLineSpace+iOffsetY+iLineSpace/2, 14, TFT_BLUE, TFT_WHITE, TFT_WHITE);
+  //circle3.setState(true);
+  circle3.drawCircle(dimValues[2]);
+
+  circle4.initCircle(&tft, xPositions[3],iLine*iLineSpace+iOffsetY+iLineSpace/2, 14, TFT_BLUE, TFT_WHITE, TFT_WHITE);
+  circle4.drawCircle(dimValues[3]);
+
+  int dim=dim;
+
+  circles[0]=circle1;
+  circles[1]=circle2;
+  circles[2]=circle3;
+  circles[3]=circle4;
+
+  if(circle1.getValue()==shellyrgbw2_terasse2DimValue)
+    circle1.setState(true);
+  if(circle2.getValue()==shellyrgbw2_terasse2DimValue)
+    circle2.setState(true);
+  if(circle3.getValue()==shellyrgbw2_terasse2DimValue)
+    circle3.setState(true);
+  if(circle4.getValue()==shellyrgbw2_terasse2DimValue)
+    circle4.setState(true);
+
+  for(int i=0;i++;i<4){
+    Log.infoln ("###### circles %i value = %i", i, circles[i].getValue());
+  }
+  
+/*
+  for(int c=0; c++; c<4){
+    circles[c].initCircle(&tft, xPositions[c],iLine*iLineSpace+iOffsetY+iLineSpace/2, 14, TFT_BLUE, TFT_WHITE, TFT_WHITE);
+    circles[c].drawCircle(dimValues[c]);
+    circles[c].setState(false);
+    if(shellyrgbw2_terasse2DimValue == dimValues[c])
+      circles[c].setState(true);
+  }
+*/
+    // mqttGenericBridge/shellyrgbw2_terasse2/state
+    // mqttGenericBridge/shellyrgbw2_terasse2/white
+    // set shellyrgbw2_terasse2 off
+    // set shellyrgbw2_terasse2 on
+
+}
+
+bool dimHitTest(uint16_t x, uint16_t y){
+  bool flag=false;
+  int dimValues[4]={40,60,80,100};
+  Log.infoln("dimHitTest");
+
+  circle1.setState(false);
+  circle2.setState(false);
+  circle3.setState(false);
+  circle4.setState(false);
+
+  if (circle1.contains(x,y)){
+    circle1.setState(true);
+    fhemSendCustomCMD("shellyrgbw2_terasse2", "dim040");
+    flag=true;
+  }
+  else if (circle2.contains(x,y)){
+    circle2.setState(true);
+    fhemSendCustomCMD("shellyrgbw2_terasse2", "dim060");
+    flag=true;
+  }
+  else if (circle3.contains(x,y)){
+    circle3.setState(true);
+    fhemSendCustomCMD("shellyrgbw2_terasse2", "dim080");
+    flag=true;
+  }
+  else if (circle4.contains(x,y)){
+    flag=true;
+    fhemSendCustomCMD("shellyrgbw2_terasse2", "dim100");
+    circle4.setState(true);
+  }
+
+  
+  return flag;
+}
+
 void drawScreen1(){
   int iLine=0, iLineSpace=40, iOffsetY=12;
 //  if (currentScreen==1)
@@ -386,10 +495,15 @@ void drawScreen1(){
   tSwitch.setState(stateLichtTerasse1);
   tSwitch.drawButton(stateLichtTerasse1);
 
+  //TODO: add buttons for dim 25, 50, 75, 100
   iLine++;
 //  tft.setCursor(10, 30+30);
 //  tft.print("Terrasse 2");
-  tft.drawString("Terasse 2", 10, iLine*iLineSpace+iOffsetY);
+  //x and y are top left of text corner
+  tft.drawString("T.2", 10, iLine*iLineSpace+iOffsetY);
+
+  drawDimOptions(iLine, iLineSpace, iOffsetY);
+
   tSwitch2.initSwitch(&tft, 260, iLine*iLineSpace+iOffsetY, 50, 20, TFT_WHITE, TFT_WHITE, TFT_BLUE);
   tSwitch2.setFHEMdevice("shellyrgbw2_terasse2"); //("shellyrgbw2_terasse2");
   // we dont use shelly mqtt interface to publish, shellyRGBW_off, shellyRGBW_on and shellyRGBW_setTopic
@@ -702,6 +816,12 @@ void mqttCallback(char *topic, byte *payload, unsigned int length) {
       Log.infoln("Zigbee= : %s", zb.dumpList().c_str());
     }
 
+    //shellyRGBW state and Dim
+    if(topicS.indexOf("shellyrgbw2_terasse2/white")>0){
+      //payloadStr is dim vallue)
+      shellyrgbw2_terasse2DimValue=atoi(payloadStr.c_str());
+      Log.infoln("lichtTerasse2 DIM value : %s", payloadStr.c_str());
+    }
     //TODO: Does nt reflect state of shelly1
     // shellies/shelly1-ABF975/relay/0    lichtterasse1
     //neu: mqttGenericBridge/display1/licht_terasse
@@ -862,6 +982,8 @@ void connectWiFi(){
     // mqttGenericBridge/zigbee/zigbee_0xa4c1386fbb4a56db temperature, humidity, comment
     mqttClient.subscribe("mqttGenericBridge/zigbee/#");
     mqttClient.subscribe("mqttGenericBridge/Licht/#");
+    //licht terasse2 dim and state
+    mqttClient.subscribe("mqttGenericBridge/shellyrgbw2_terasse2/white");
 }
 
 void mqttSendFHEMcmnd(String cmnd){
@@ -897,6 +1019,12 @@ void fhemSendCustomCMD(String sDevice, String sCMD){
   Log.infoln("fhemSendCustomCMD : %s", msg.c_str());
   mqttSendFHEMcmnd(msg);
 }
+void fhemSendCustomCMDReading(String sDevice, String sCMD){
+  //String msg="set shelly1_Terasse sCMD";
+  String msg="setreading " + sDevice + " " + sCMD;
+  Log.infoln("fhemSendCustomCMD : %s", msg.c_str());
+  mqttSendFHEMcmnd(msg);
+}
     
 int get_LDR(){
   pinMode(LDR_PIN, INPUT);
@@ -916,8 +1044,8 @@ void setup(void) {
 
   Serial.begin (115200);
 
-  //Log.begin(LOG_LEVEL_INFO, &Serial);
-  Log.begin(LOG_LEVEL_ERROR, &Serial);
+  Log.begin(LOG_LEVEL, &Serial);
+  //Log.begin(LOG_LEVEL_ERROR, &Serial);
 
   tft.begin();
   
@@ -1042,10 +1170,16 @@ void loop() {
           Log.infoln("Toggle Switch2 hit");
           toggleSwitch(&tSwitch2);          
         }
-        //RGB LED
+        //RGB LED shelly rgbw Terasse2
         if (tSwitch3.contains(tftX, tftY)){
           Log.infoln("Toggle Switch3 hit");
           toggleSwitch(&tSwitch3);          
+        }
+        if (dimHitTest(tftX, tftY)){
+          Log.infoln("Dim opion hit");
+          if(currentScreen==1){
+            drawScreen1();
+          }
         }
     }
     if(currentScreen==4){
@@ -1090,8 +1224,11 @@ void loop() {
   }
   Log.verboseln("touch at %i / %i with pressure %i", tftX, tftY,xptZ); 
   }
+
+#ifndef myDEBUG
   //go to sleep after 30 seconds
   if(millis() >= old_millis + 30000){
     enter_deep_sleep();
   }
+#endif
 }
