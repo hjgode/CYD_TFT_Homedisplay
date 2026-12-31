@@ -5,6 +5,7 @@
 #include <ArduinoLog.h>
 
 #define myDEBUG
+//comment the following line to enable logging and disable idle timer for deep sleep
 #undef myDEBUG
 #ifdef myDEBUG
 #define LOG_LEVEL LOG_LEVEL_INFO
@@ -68,11 +69,8 @@ uint8_t xptZ;
 
 #include "meter_ring.h"
 #include "myCircle.h"
-    myCircle circle1;
-    myCircle circle2;
-    myCircle circle3;
-    myCircle circle4;
-myCircle circles[4];
+myCircle circle1,circle2,circle3,circle4;
+myCircle* circles[4]={ &circle1, &circle2, &circle3, &circle4};
 
 int shellyrgbw2_terasse2DimValue=40;
 
@@ -388,54 +386,41 @@ void drawScreen0(){
   currentScreen=0;
 }
 
+void updateDimOptions(int dimValue){
+  Log.infoln("######## Updating dim options for dimValue=%i", dimValue);
+  for (int i=0; i<4; i++){
+    if(circles[i]->getValue()==dimValue){
+      circles[i]->setState(true);
+      circles[i]->drawCircle(dimValue);
+    }else{
+      circles[i]->setState(false);
+    }
+  } 
+
+}
+
+//DIM options
 void drawDimOptions(int16_t iLine, int16_t iLineSpace, int16_t iOffsetY){
-  Log.infoln("drawDimOptions...");
+  Log.infoln("########### drawDimOptions...");
 
   int16_t xPositions[4]={100, 130, 160, 190};
   int dimValues[4]={20,40,60,80};
 
-  circle1.initCircle(&tft, xPositions[0],iLine*iLineSpace+iOffsetY+iLineSpace/2, 14, TFT_BLUE, TFT_WHITE, TFT_WHITE);
-  circle1.drawCircle(dimValues[0]);
+  for (int i=0; i<4; i++){
+    Log.infoln("########## init cirle %i dimValue=%i", i, shellyrgbw2_terasse2DimValue);
+    circles[i]->initCircle(&tft, xPositions[i],iLine*iLineSpace+iOffsetY+iLineSpace/2, 14, TFT_BLUE, TFT_WHITE, TFT_WHITE, dimValues[i]);
+    if(circles[i]->getValue()==shellyrgbw2_terasse2DimValue){
+      circles[i]->setState(true);
+    }else{
+      circles[i]->setState(false);
+    }
+    circles[i]->drawCircle(dimValues[i]);
+  } 
 
-  circle2.initCircle(&tft, xPositions[1],iLine*iLineSpace+iOffsetY+iLineSpace/2, 14, TFT_BLUE, TFT_WHITE, TFT_WHITE);
-  circle2.drawCircle(dimValues[1]);
-
-  circle3.initCircle(&tft, xPositions[2],iLine*iLineSpace+iOffsetY+iLineSpace/2, 14, TFT_BLUE, TFT_WHITE, TFT_WHITE);
-  //circle3.setState(true);
-  circle3.drawCircle(dimValues[2]);
-
-  circle4.initCircle(&tft, xPositions[3],iLine*iLineSpace+iOffsetY+iLineSpace/2, 14, TFT_BLUE, TFT_WHITE, TFT_WHITE);
-  circle4.drawCircle(dimValues[3]);
-
-  int dim=dim;
-
-  circles[0]=circle1;
-  circles[1]=circle2;
-  circles[2]=circle3;
-  circles[3]=circle4;
-
-  if(circle1.getValue()==shellyrgbw2_terasse2DimValue)
-    circle1.setState(true);
-  if(circle2.getValue()==shellyrgbw2_terasse2DimValue)
-    circle2.setState(true);
-  if(circle3.getValue()==shellyrgbw2_terasse2DimValue)
-    circle3.setState(true);
-  if(circle4.getValue()==shellyrgbw2_terasse2DimValue)
-    circle4.setState(true);
-
-  for(int i=0;i++;i<4){
-    Log.infoln ("###### circles %i value = %i", i, circles[i].getValue());
+  for(int i=0; i<4; i++){
+    Log.infoln ("###### circles %i value = %i", i, circles[i]->getValue());
   }
   
-/*
-  for(int c=0; c++; c<4){
-    circles[c].initCircle(&tft, xPositions[c],iLine*iLineSpace+iOffsetY+iLineSpace/2, 14, TFT_BLUE, TFT_WHITE, TFT_WHITE);
-    circles[c].drawCircle(dimValues[c]);
-    circles[c].setState(false);
-    if(shellyrgbw2_terasse2DimValue == dimValues[c])
-      circles[c].setState(true);
-  }
-*/
     // mqttGenericBridge/shellyrgbw2_terasse2/state
     // mqttGenericBridge/shellyrgbw2_terasse2/white
     // set shellyrgbw2_terasse2 off
@@ -445,35 +430,17 @@ void drawDimOptions(int16_t iLine, int16_t iLineSpace, int16_t iOffsetY){
 
 bool dimHitTest(uint16_t x, uint16_t y){
   bool flag=false;
-  int dimValues[4]={20,40,60,80};
+  String dimValues[4]={"dim020", "dim040", "dim060", "dim080"};
   Log.infoln("dimHitTest");
 
-  circle1.setState(false);
-  circle2.setState(false);
-  circle3.setState(false);
-  circle4.setState(false);
-
-  if (circle1.contains(x,y)){
-    circle1.setState(true);
-    fhemSendCustomCMD("shellyrgbw2_terasse2", "dim020");
-    flag=true;
+  for(int i=0; i<4; i++){
+    circles[i]->setState(false);
+    if(circles[i]->contains(x,y)){
+      circles[i]->setState(true);
+      fhemSendCustomCMD("shellyrgbw2_terasse2", dimValues[i]);
+      flag=true;
+    }
   }
-  else if (circle2.contains(x,y)){
-    circle2.setState(true);
-    fhemSendCustomCMD("shellyrgbw2_terasse2", "dim040");
-    flag=true;
-  }
-  else if (circle3.contains(x,y)){
-    circle3.setState(true);
-    fhemSendCustomCMD("shellyrgbw2_terasse2", "dim060");
-    flag=true;
-  }
-  else if (circle4.contains(x,y)){
-    flag=true;
-    fhemSendCustomCMD("shellyrgbw2_terasse2", "dim080");
-    circle4.setState(true);
-  }
-
   
   return flag;
 }
@@ -820,6 +787,7 @@ void mqttCallback(char *topic, byte *payload, unsigned int length) {
     if(topicS.indexOf("shellyrgbw2_terasse2/white")>0){
       //payloadStr is dim vallue)
       shellyrgbw2_terasse2DimValue=atoi(payloadStr.c_str());
+      updateDimOptions(shellyrgbw2_terasse2DimValue);
       Log.infoln("lichtTerasse2 DIM value : %s", payloadStr.c_str());
     }
     //TODO: Does nt reflect state of shelly1

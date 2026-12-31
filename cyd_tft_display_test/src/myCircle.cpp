@@ -14,13 +14,18 @@ myCircle::myCircle()
     currstate=false;
 };
 
+void myCircle::setState(bool b){
+  _state=b;
+}
+
 // example
 // initCircle(tft, 28, 36, r)
 void myCircle::initCircle(TFT_eSPI *tft, int16_t x, int16_t y, 
                       uint16_t r, 
                       uint16_t outline = 0xC5F7, 
                       uint16_t fill = 0x1B9B, 
-                      uint16_t forecolor = 0xFFFF){
+                      uint16_t forecolor = 0xFFFF,
+                      int value = 0){
         _gfx=tft;
         _x=x-r; // x and y are r away from center  
         _y=y-r;
@@ -28,6 +33,7 @@ void myCircle::initCircle(TFT_eSPI *tft, int16_t x, int16_t y,
         _outlinecolor=outline;
         _fillcolor=fill;
         _forecolor=forecolor;
+        _value=value;
 
 }
 
@@ -48,12 +54,15 @@ bool myCircle::contains(int16_t x, int16_t y){
 
 }
 
+//draw circle and update value of circle
 void myCircle::drawCircle(int value){
+  Log.infoln("######## drawCircle value=%i, _state=%i", value, _state);
   //_gfx->setFreeFont(NULL);
   //_gfx->setTextFont(1);
   //circle is drawn from center! _x and_y are uppler left corner
   _gfx->drawCircle(_x+_r, _y+_r, _r, _outlinecolor);
   if(_state){
+    Log.infoln("+++++++ Drwing inner fillCircle");
     //draw one pixel smaller
     _gfx->fillCircle(_x+_r, _y+_r, _r-2, _fillcolor);
   }

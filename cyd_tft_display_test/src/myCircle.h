@@ -17,16 +17,18 @@ class myCircle{
     public:
         //default constructor
         myCircle(void);
+        //added value arg
         void initCircle(TFT_eSPI *gfx, 
                     int16_t x, int16_t y, 
                     uint16_t r, 
                     uint16_t outline, 
                     uint16_t fill, 
-                    uint16_t forecolor);
+                    uint16_t forecolor,
+                    int value);
         void drawCircle(int);
         bool     contains(int16_t x, int16_t y);
         bool getState(){ return _state;};
-        void setState(bool b){ _state=b;};
+        void setState(bool);
         void setValue(int v){_value = v;};
         int getValue(){return _value;};
 };
